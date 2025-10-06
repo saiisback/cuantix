@@ -1,4 +1,5 @@
 "use client";
+import { useRouter } from "next/navigation";
 
 import { Code2, Plus, Users, FileText, BarChart3, LogOut, CheckCircle, Clock } from "lucide-react";
 import { signOut } from "@/lib/auth-client";
@@ -27,6 +28,13 @@ export default function TeacherDashboard({ user }: { user: User }) {
     { title: "Tree Algorithms", difficulty: "Medium", submissions: 0, acceptance: "0%", status: "Draft" },
   ];
 
+  const router = useRouter();
+
+const handleSignOut = async () => {
+  await signOut();     // perform sign-out
+  router.push("/");    // redirect to home page
+};
+
   const recentSubmissions = [
     { student: "Sarah Chen", question: "Binary Search Implementation", status: "Accepted", time: "10 min ago" },
     { student: "Alex Rodriguez", question: "Graph Traversal - BFS", status: "Wrong Answer", time: "25 min ago" },
@@ -50,7 +58,7 @@ export default function TeacherDashboard({ user }: { user: User }) {
                 <Code2 className="w-6 h-6 text-white" />
               </div>
               <span className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
-                Goal
+                LoopUp
               </span>
             </Link>
 
@@ -70,12 +78,12 @@ export default function TeacherDashboard({ user }: { user: User }) {
                   {user.name[0].toUpperCase()}
                 </div>
                 <button
-                  onClick={() => signOut()}
-                  className="p-2 text-gray-400 hover:text-white transition-colors"
-                  title="Sign Out"
-                >
-                  <LogOut className="w-5 h-5" />
-                </button>
+  onClick={handleSignOut}
+  className="p-2 text-gray-400 hover:text-white transition-colors"
+  title="Sign Out"
+>
+  <LogOut className="w-5 h-5" />
+</button>
               </div>
             </nav>
           </div>

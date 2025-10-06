@@ -51,7 +51,7 @@ export default function SignInPage() {
               <Code2 className="w-7 h-7 text-white" />
             </div>
             <span className="text-3xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
-             Goal
+             LoopUp
             </span>
           </Link>
           <h1 className="text-2xl font-bold text-white mb-2">Welcome Back</h1>

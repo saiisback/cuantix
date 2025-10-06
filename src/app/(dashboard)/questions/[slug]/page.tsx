@@ -81,7 +81,7 @@
 //                 <Code2 className="w-6 h-6 text-white" />
 //               </div>
 //               <span className="text-2xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
-//                 Goal
+//                 LoopUp
 //               </span>
 //             </Link>
 
@@ -341,7 +341,7 @@ export default function QuestionDetailPage() {
                 <Code2 className="w-6 h-6 text-white" />
               </div>
               <span className="text-2xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
-                Goal
+                LoopUp
               </span>
             </Link>
 
