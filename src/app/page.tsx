@@ -29,7 +29,7 @@ export default function HomePage() {
   ];
 
   const testimonials = [
-    { name: "Sarah Chen", role: "Computer Science Student", avatar: "SC", text: "CodeArena transformed how I practice coding. The problems are challenging yet achievable!" },
+    { name: "Sarah Chen", role: "Computer Science Student", avatar: "SC", text: "Goal transformed how I practice coding. The problems are challenging yet achievable!" },
     { name: "Prof. James Miller", role: "CS Professor", avatar: "JM", text: "Perfect platform for managing student assignments. The analytics help me track progress effectively." },
     { name: "Alex Rodriguez", role: "Software Developer", avatar: "AR", text: "Started here as a student, now I mentor others. The community and resources are incredible." },
   ];
@@ -55,7 +55,7 @@ export default function HomePage() {
               <Code2 className="w-6 h-6" />
             </div>
             <span className="text-2xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
-              CodeArena
+              Goal
             </span>
           </a>
 
@@ -163,7 +163,7 @@ export default function HomePage() {
       <section className="relative z-10 max-w-7xl mx-auto px-6 py-20">
         <div className="rounded-3xl bg-gradient-to-r from-blue-600 to-purple-600 p-12 text-center">
           <h2 className="text-4xl font-bold mb-4">Ready to Start Your Coding Journey?</h2>
-          <p className="text-xl mb-8 text-blue-100">Join thousands of students and teachers already using CodeArena</p>
+          <p className="text-xl mb-8 text-blue-100">Join thousands of students and teachers already using Goal</p>
           <a href="/sign-up" className="px-8 py-4 bg-white text-blue-600 rounded-lg hover:bg-gray-100 transition-all font-medium text-lg flex items-center gap-2 mx-auto group">
             Create Free Account
             <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
@@ -180,7 +180,7 @@ export default function HomePage() {
                 <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
                   <Code2 className="w-5 h-5" />
                 </div>
-                <span className="text-xl font-bold">CodeArena</span>
+                <span className="text-xl font-bold">Goal</span>
               </div>
               <p className="text-gray-400 text-sm">Empowering the next generation of programmers</p>
             </div>
@@ -214,7 +214,7 @@ export default function HomePage() {
           </div>
 
           <div className="border-t border-white/10 mt-8 pt-8 text-center text-sm text-gray-400">
-            © 2025 CodeArena. All rights reserved.
+            © 2025 Goal. All rights reserved.
           </div>
         </div>
       </footer>

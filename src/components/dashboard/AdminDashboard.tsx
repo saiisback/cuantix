@@ -49,7 +49,7 @@ export default function AdminDashboard({ user }: { user: User }) {
                 <Shield className="w-6 h-6 text-white" />
               </div>
               <span className="text-2xl font-bold bg-gradient-to-r from-orange-400 to-red-400 bg-clip-text text-transparent">
-                CodeArena Admin
+                Goal Admin
               </span>
             </Link>
 

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Code2, Plus, Trash2, Save, ArrowLeft } from "lucide-react";
 import Link from "next/link";
+import { useUser } from "@/hooks/useUser";
 
 interface TestCase {
   input: string;
@@ -13,6 +14,7 @@ interface TestCase {
 
 export default function CreateQuestionPage() {
   const router = useRouter();
+   const { user, isLoading } = useUser();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -107,6 +109,10 @@ export default function CreateQuestionPage() {
     }
   };
 
+  if(user?.role === "STUDENT"){
+    router.push("/dashboard")
+  }
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950">
       {/* Background */}
@@ -129,7 +135,7 @@ export default function CreateQuestionPage() {
                 <Code2 className="w-6 h-6 text-white" />
               </div>
               <span className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
-                CodeArena
+                Goal
               </span>
             </Link>
 
