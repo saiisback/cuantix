@@ -1,39 +1,47 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useSession, signOut } from "@/lib/auth-client";
 import { useEffect } from "react";
+import { useUser } from "@/hooks/useUser";
+import AdminDashboard from "@/components/dashboard/AdminDashboard";
+import TeacherDashboard from "@/components/dashboard/TeacherDashboard";
+import StudentDashboard from "@/components/dashboard/StudentDashboard";
 
 export default function DashboardPage() {
   const router = useRouter();
-  const { data: session, isPending } = useSession();
+  const { user, isLoading } = useUser();
 
   useEffect(() => {
-    if (!isPending && !session?.user) {
+    if (!isLoading && !user) {
       router.push("/sign-in");
     }
-  }, [isPending, session, router]);
+  }, [isLoading, user, router]);
 
-  if (isPending)
-    return <p className="text-center mt-8 text-white">Loading...</p>;
-  if (!session?.user)
-    return <p className="text-center mt-8 text-white">Redirecting...</p>;
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-16 h-16 border-4 border-blue-500/30 border-t-blue-500 rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-gray-400">Loading...</p>
+        </div>
+      </div>
+    );
+  }
 
-  //add-start: destructure user from session
-  const { user } = session;
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 flex items-center justify-center">
+        <p className="text-gray-400">Redirecting...</p>
+      </div>
+    );
+  }
 
+  // Render dashboard based on role
   return (
-    <main className="max-w-md h-screen flex items-center justify-center flex-col mx-auto p-6 space-y-4 text-white">
-      <h1 className="text-2xl font-bold">Dashboard</h1>
-      <p>Welcome, {user.name || "User"}!</p>
-      <p>Email: {user.email}</p>
-      {/* add-start: sign out button */}
-      <button
-        onClick={() => signOut()}
-        className="w-full bg-white text-black font-medium rounded-md px-4 py-2 hover:bg-gray-200"
-      >
-        Sign Out
-      </button>
-    </main>
+    <>
+      {user.role === "ADMIN" && <AdminDashboard user={user} />}
+      {user.role === "TEACHER" && <TeacherDashboard user={user} />}
+      {user.role === "STUDENT" && <StudentDashboard user={user} />}
+    </>
   );
 }
