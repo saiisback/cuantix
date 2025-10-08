@@ -3,12 +3,13 @@ import { prisma } from '@/lib/prisma';
 
 export async function GET(
   request: Request,
-  { params }: { params: { testId: string } }
+  { params }: { params: Promise<{ testId: string }> }
 ) {
   try {
+    const { testId } = await params;
     const test = await prisma.test.findUnique({
       where: {
-        id: params.testId,
+        id: testId,
       },
       include: {
         questions: {

@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { ProctoredTestLayout } from '@/components/layout/ProctoredTestLayout';
+import { QuestionList } from '@/components/test/QuestionList';
 import { useStrictProctoring } from '@/hooks/useStrictProctoring';
 import { authClient } from '@/lib/auth-client';
 
@@ -19,6 +20,7 @@ interface Question {
   description: string;
   difficulty: string;
   timeLimit: number;
+  order: number;
   testCases: TestCase[];
 }
 
@@ -59,6 +61,9 @@ export default function TestPage() {
   const [loading, setLoading] = useState(true);
   const [testSession, setTestSession] = useState<TestSession | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [view, setView] = useState<'list' | 'question'>('list');
+  const [testTitle, setTestTitle] = useState('');
+  const [isTestStarted, setIsTestStarted] = useState(false);
 
   const {
     isFullscreen,
@@ -144,6 +149,7 @@ export default function TestPage() {
         if (response.ok) {
           const testData = await response.json();
           setQuestions(testData.questions || []);
+          setTestTitle(testData.title || 'Test');
         } else {
           setError('Failed to fetch test data');
         }
@@ -172,8 +178,8 @@ export default function TestPage() {
           return 0;
         }
 
-        // Update session every 10 seconds
-        if (newTime % 10 === 0) {
+        // Update session every 10 seconds (only if not terminated)
+        if (newTime % 10 === 0 && !isTerminated) {
           updateSession({
             timeRemaining: newTime,
             currentQuestionIndex,
@@ -189,13 +195,13 @@ export default function TestPage() {
 
   // Update session when violations change
   useEffect(() => {
-    if (testSession && violations.length > 0) {
+    if (testSession && violations.length > 0 && !isTerminated) {
       updateSession({
         violations,
         violationCount: violations.length,
       });
     }
-  }, [violations, testSession, updateSession]);
+  }, [violations, testSession, updateSession, isTerminated]);
 
   // Terminate test if too many violations
   useEffect(() => {
@@ -205,9 +211,55 @@ export default function TestPage() {
     }
   }, [isTerminated, router]);
 
+  // Fullscreen exit detection and disqualification
+  useEffect(() => {
+    if (!isTestStarted) return;
+
+    const handleFullscreenChange = () => {
+      if (!document.fullscreenElement && isTestStarted) {
+        // User exited fullscreen - disqualify
+        setError('You have been disqualified for exiting fullscreen mode');
+        setTimeout(() => router.push('/student/dashboard'), 3000);
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.hidden && isTestStarted) {
+        // User switched tabs or minimized - disqualify
+        setError('You have been disqualified for switching tabs or minimizing the window');
+        setTimeout(() => router.push('/student/dashboard'), 3000);
+      }
+    };
+
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [isTestStarted, router]);
+
   const handleCodeChange = useCallback((newCode: string) => {
     setCode(newCode);
   }, []);
+
+  const handleQuestionSelect = useCallback((index: number) => {
+    setCurrentQuestionIndex(index);
+    setView('question');
+    setCode('');
+    setTestResults([]);
+  }, []);
+
+  const handleBackToQuestions = useCallback(() => {
+    setView('list');
+  }, []);
+
+  const handleStartTest = useCallback(async () => {
+    setIsTestStarted(true);
+    // Auto-enter fullscreen when test starts
+    await enterFullscreen();
+  }, [enterFullscreen]);
 
   const handleRunTests = async () => {
     setIsRunning(true);
@@ -302,12 +354,28 @@ export default function TestPage() {
 
   const currentQuestion = questions[currentQuestionIndex];
 
+  // Show question list view
+  if (view === 'list') {
+    return (
+      <QuestionList
+        questions={questions}
+        currentQuestionIndex={currentQuestionIndex}
+        onQuestionSelect={handleQuestionSelect}
+        timeRemaining={timeRemaining}
+        testTitle={testTitle}
+        onStartTest={handleStartTest}
+      />
+    );
+  }
+
+  // Show individual question view
   return (
     <ProctoredTestLayout
       question={currentQuestion}
       onCodeChange={handleCodeChange}
       onRunTests={handleRunTests}
       onSubmit={handleSubmit}
+      onBackToQuestions={handleBackToQuestions}
       code={code}
       testResults={testResults}
       timeRemaining={timeRemaining}

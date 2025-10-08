@@ -25,7 +25,7 @@ interface StrictProctoringHook extends StrictProctoringState {
   updateSession: (data: any) => Promise<void>;
 }
 
-const MAX_VIOLATIONS = 3;
+const MAX_VIOLATIONS = 10; // More reasonable limit
 const VIOLATION_TYPES = {
   TAB_SWITCH: 'TAB_SWITCH',
   FULLSCREEN_EXIT: 'FULLSCREEN_EXIT',
@@ -45,10 +45,18 @@ export function useStrictProctoring(): StrictProctoringHook {
     isTerminated: false,
   });
 
-  const sessionIdRef = useRef<string>();
-  const violationTimeoutRef = useRef<NodeJS.Timeout>();
+  const sessionIdRef = useRef<string | undefined>(undefined);
+  const violationTimeoutRef = useRef<NodeJS.Timeout | undefined>(undefined);
+  const lastViolationTimeRef = useRef<number>(0);
 
   const addViolation = useCallback(async (type: string, description: string) => {
+    // Debounce violations - don't add if same violation within 2 seconds
+    const now = Date.now();
+    if (now - lastViolationTimeRef.current < 2000) {
+      return;
+    }
+    lastViolationTimeRef.current = now;
+
     const violation: Violation = {
       type,
       timestamp: new Date().toISOString(),
@@ -200,7 +208,7 @@ export function useStrictProctoring(): StrictProctoringHook {
         return;
       }
 
-      // Block dangerous key combinations
+      // Block only the most dangerous key combinations
       const forbiddenCombos = [
         { ctrl: true, key: 'u' },      // View source
         { ctrl: true, key: 'i' },      // Developer tools
@@ -211,11 +219,6 @@ export function useStrictProctoring(): StrictProctoringHook {
         { ctrl: true, key: 't' },      // New tab
         { ctrl: true, key: 'n' },      // New window
         { ctrl: true, key: 'w' },      // Close tab
-        { ctrl: true, key: 's' },      // Save
-        { ctrl: true, key: 'p' },      // Print
-        { ctrl: true, key: 'c' },      // Copy (outside code editor)
-        { ctrl: true, key: 'v' },      // Paste (outside code editor)
-        { ctrl: true, key: 'x' },      // Cut (outside code editor)
         { ctrl: true, shift: true, key: 'i' }, // Developer tools
         { ctrl: true, shift: true, key: 'j' }, // Console
         { ctrl: true, shift: true, key: 'c' }, // Developer tools
@@ -269,13 +272,14 @@ export function useStrictProctoring(): StrictProctoringHook {
       e.preventDefault();
     };
 
-    // Detect developer tools (basic detection)
+    // Detect developer tools (basic detection) - made less sensitive
     const detectDevTools = () => {
-      const threshold = 160;
+      const threshold = 300; // Increased threshold
       const widthThreshold = window.outerWidth - window.innerWidth > threshold;
       const heightThreshold = window.outerHeight - window.innerHeight > threshold;
       
-      if (widthThreshold || heightThreshold) {
+      // Only trigger if both width and height are significantly different
+      if (widthThreshold && heightThreshold) {
         addViolation(VIOLATION_TYPES.DEVELOPER_TOOLS, 'Developer tools detected');
       }
     };
@@ -296,8 +300,8 @@ export function useStrictProctoring(): StrictProctoringHook {
     document.addEventListener('dragstart', handleDragStart);
     document.addEventListener('mousedown', handleMouseDown);
 
-    // Set up periodic dev tools detection
-    const devToolsInterval = setInterval(detectDevTools, 1000);
+    // Set up periodic dev tools detection - less frequent
+    const devToolsInterval = setInterval(detectDevTools, 5000);
 
     // Cleanup
     return () => {

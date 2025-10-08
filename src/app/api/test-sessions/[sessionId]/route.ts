@@ -5,9 +5,10 @@ import { prisma } from '@/lib/prisma';
 // Update test session (violations, time remaining, etc.)
 export async function PATCH(
   request: Request,
-  { params }: { params: { sessionId: string } }
+  { params }: { params: Promise<{ sessionId: string }> }
 ) {
   try {
+    const { sessionId } = await params;
     const session = await auth.api.getSession({
       headers: request.headers,
     });
@@ -19,7 +20,7 @@ export async function PATCH(
     const { violations, timeRemaining, currentQuestionIndex, terminate } = await request.json();
 
     const testSession = await prisma.testSession.findUnique({
-      where: { id: params.sessionId },
+      where: { id: sessionId },
     });
 
     if (!testSession || testSession.userId !== session.user.id) {
@@ -31,10 +32,10 @@ export async function PATCH(
     }
 
     // Check if we should terminate the session
-    const shouldTerminate = terminate || (violations && violations.length >= 3);
+    const shouldTerminate = terminate || (violations && violations.length >= 10);
 
     const updatedSession = await prisma.testSession.update({
-      where: { id: params.sessionId },
+      where: { id: sessionId },
       data: {
         ...(violations && {
           violations: violations,
@@ -46,7 +47,7 @@ export async function PATCH(
           isActive: false,
           isTerminated: true,
           terminatedAt: new Date(),
-          terminationReason: violations && violations.length >= 3 
+          terminationReason: violations && violations.length >= 10 
             ? 'EXCESSIVE_VIOLATIONS' 
             : 'MANUAL_TERMINATION',
         }),
@@ -81,9 +82,10 @@ export async function PATCH(
 // Terminate test session
 export async function DELETE(
   request: Request,
-  { params }: { params: { sessionId: string } }
+  { params }: { params: Promise<{ sessionId: string }> }
 ) {
   try {
+    const { sessionId } = await params;
     const session = await auth.api.getSession({
       headers: request.headers,
     });
@@ -93,7 +95,7 @@ export async function DELETE(
     }
 
     const testSession = await prisma.testSession.findUnique({
-      where: { id: params.sessionId },
+      where: { id: sessionId },
     });
 
     if (!testSession || testSession.userId !== session.user.id) {
@@ -101,7 +103,7 @@ export async function DELETE(
     }
 
     const updatedSession = await prisma.testSession.update({
-      where: { id: params.sessionId },
+      where: { id: sessionId },
       data: {
         isActive: false,
         isTerminated: true,

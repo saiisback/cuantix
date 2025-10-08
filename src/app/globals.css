@@ -1,42 +1,48 @@
 @import "tailwindcss";
 
 :root {
-  /* Light mode colors */
-  --background: #ffffff;
-  --foreground: #0a0a0a;
-  --muted: #f8f9fa;
-  --muted-foreground: #6b7280;
-  --border: #e5e7eb;
+  /* Monochrome UK Theme - Light Mode */
+  --background: #fefefe;
+  --foreground: #1a1a1a;
+  --muted: #f5f5f5;
+  --muted-foreground: #666666;
+  --border: #e0e0e0;
   --input: #ffffff;
-  --primary: #0a0a0a;
+  --primary: #1a1a1a;
   --primary-foreground: #ffffff;
-  --secondary: #f3f4f6;
-  --secondary-foreground: #374151;
-  --accent: #f9fafb;
-  --accent-foreground: #111827;
-  --destructive: #ef4444;
+  --secondary: #f0f0f0;
+  --secondary-foreground: #333333;
+  --accent: #2a2a2a;
+  --accent-foreground: #ffffff;
+  --destructive: #dc2626;
   --destructive-foreground: #ffffff;
-  --ring: #0a0a0a;
-  --radius: 0.5rem;
+  --ring: #1a1a1a;
+  --radius: 0.75rem;
+  
+  /* UK Fun Accent Colors */
+  --uk-red: #dc2626;
+  --uk-blue: #1e40af;
+  --uk-gold: #d97706;
+  --uk-teal: #0d9488;
 }
 
 .dark {
-  /* Dark mode colors */
+  /* Monochrome UK Theme - Dark Mode */
   --background: #0a0a0a;
-  --foreground: #fafafa;
-  --muted: #1f1f1f;
-  --muted-foreground: #a1a1aa;
-  --border: #27272a;
-  --input: #1f1f1f;
-  --primary: #fafafa;
+  --foreground: #f5f5f5;
+  --muted: #1a1a1a;
+  --muted-foreground: #a0a0a0;
+  --border: #333333;
+  --input: #1a1a1a;
+  --primary: #f5f5f5;
   --primary-foreground: #0a0a0a;
-  --secondary: #1f1f1f;
-  --secondary-foreground: #f4f4f5;
-  --accent: #1f1f1f;
-  --accent-foreground: #fafafa;
-  --destructive: #7f1d1d;
-  --destructive-foreground: #fafafa;
-  --ring: #fafafa;
+  --secondary: #1a1a1a;
+  --secondary-foreground: #e0e0e0;
+  --accent: #2a2a2a;
+  --accent-foreground: #f5f5f5;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --ring: #f5f5f5;
 }
 
 @theme inline {
@@ -66,8 +72,27 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   font-feature-settings: "rlig" 1, "calt" 1;
+  line-height: 1.6;
+}
+
+/* UK Typography Styles */
+.uk-heading {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.uk-body {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+.uk-mono {
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-weight: 500;
 }
 
 /* Custom scrollbar */
@@ -91,4 +116,203 @@ body {
 /* Smooth transitions for theme changes */
 * {
   transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+
+/* UK Fun Elements */
+.uk-accent-red {
+  color: var(--uk-red);
+}
+
+.uk-accent-blue {
+  color: var(--uk-blue);
+}
+
+.uk-accent-gold {
+  color: var(--uk-gold);
+}
+
+.uk-accent-teal {
+  color: var(--uk-teal);
+}
+
+/* Playful UK Animations */
+@keyframes uk-bounce {
+  0%, 20%, 53%, 80%, 100% {
+    transform: translate3d(0,0,0);
+  }
+  40%, 43% {
+    transform: translate3d(0, -8px, 0);
+  }
+  70% {
+    transform: translate3d(0, -4px, 0);
+  }
+  90% {
+    transform: translate3d(0, -2px, 0);
+  }
+}
+
+@keyframes uk-pulse {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.uk-bounce {
+  animation: uk-bounce 1s ease-in-out;
+}
+
+.uk-pulse {
+  animation: uk-pulse 2s ease-in-out infinite;
+}
+
+/* UK Button Styles */
+.uk-button {
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.75rem;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  transform: scale(1);
+}
+
+.uk-button:hover {
+  transform: scale(1.05);
+}
+
+.uk-button:active {
+  transform: scale(0.95);
+}
+
+.uk-button:focus {
+  outline: none;
+  ring: 2px;
+  ring-offset: 2px;
+}
+
+.uk-button-primary {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.uk-button-primary:hover {
+  background-color: var(--accent);
+}
+
+.uk-button-secondary {
+  background-color: var(--secondary);
+  color: var(--secondary-foreground);
+}
+
+.uk-button-secondary:hover {
+  background-color: var(--muted);
+}
+
+.uk-button-accent {
+  background-color: var(--uk-red);
+  color: white;
+}
+
+.uk-button-accent:hover {
+  background-color: var(--uk-blue);
+}
+
+/* UK Card Styles */
+.uk-card {
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+  transition: box-shadow 0.3s ease;
+  padding: 1.5rem;
+}
+
+.uk-card:hover {
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+}
+
+.uk-card-elevated {
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+}
+
+.uk-card-elevated:hover {
+  box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+}
+
+/* UK Typography Scale */
+.uk-text-hero {
+  font-size: 2.25rem;
+  line-height: 2.5rem;
+  font-weight: 700;
+  font-family: system-ui, -apple-system, sans-serif;
+  letter-spacing: -0.025em;
+}
+
+@media (min-width: 768px) {
+  .uk-text-hero {
+    font-size: 3.75rem;
+    line-height: 1;
+  }
+}
+
+.uk-text-display {
+  font-size: 1.5rem;
+  line-height: 2rem;
+  font-weight: 600;
+  font-family: system-ui, -apple-system, sans-serif;
+  letter-spacing: -0.025em;
+}
+
+@media (min-width: 768px) {
+  .uk-text-display {
+    font-size: 2.25rem;
+    line-height: 2.5rem;
+  }
+}
+
+.uk-text-title {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 600;
+  font-family: system-ui, -apple-system, sans-serif;
+  letter-spacing: -0.025em;
+}
+
+@media (min-width: 768px) {
+  .uk-text-title {
+    font-size: 1.5rem;
+    line-height: 2rem;
+  }
+}
+
+.uk-text-body {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-family: system-ui, -apple-system, sans-serif;
+  letter-spacing: 0.01em;
+}
+
+.uk-text-caption {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--muted-foreground);
+  font-family: system-ui, -apple-system, sans-serif;
+  letter-spacing: 0.01em;
+}
+
+/* UK Spacing System */
+.uk-space-y > * + * {
+  margin-top: 1.5rem;
+}
+
+.uk-space-y-sm > * + * {
+  margin-top: 0.75rem;
+}
+
+.uk-space-y-lg > * + * {
+  margin-top: 3rem;
 }

@@ -29,6 +29,7 @@ interface ProctoredTestLayoutProps {
   onCodeChange: (code: string) => void;
   onRunTests: () => void;
   onSubmit: () => void;
+  onBackToQuestions?: () => void;
   code: string;
   testResults?: Array<{
     testCaseId: string;
@@ -45,6 +46,7 @@ export function ProctoredTestLayout({
   onCodeChange,
   onRunTests,
   onSubmit,
+  onBackToQuestions,
   code,
   testResults = [],
   timeRemaining,
@@ -89,14 +91,23 @@ export function ProctoredTestLayout({
       {/* Header */}
       <div className="border-b border-border bg-muted/50 px-6 py-4 flex items-center justify-between">
         <div className="flex items-center gap-4">
+          {onBackToQuestions && (
+          <button
+            onClick={onBackToQuestions}
+            className="flex items-center gap-2 px-4 py-2 text-sm bg-secondary hover:bg-secondary/80 rounded-xl transition-all duration-300 hover:scale-105"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Back to Questions
+          </button>
+          )}
           <button
             onClick={() => router.push('/student/dashboard')}
-            className="flex items-center gap-2 px-3 py-1 text-sm bg-secondary hover:bg-secondary/80 rounded-md transition-colors"
+            className="flex items-center gap-2 px-4 py-2 text-sm bg-secondary hover:bg-secondary/80 rounded-xl transition-all duration-300 hover:scale-105"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Dashboard
           </button>
-          <h1 className="text-xl font-bold">Cuantix</h1>
+          <h1 className="uk-text-title">Cuantix</h1>
           <div className="flex items-center gap-2 text-sm">
             <Clock className="w-4 h-4" />
             <span className={`font-mono ${timeRemaining < 300 ? 'text-destructive font-semibold' : ''}`}>
@@ -287,14 +298,14 @@ export function ProctoredTestLayout({
                   <button
                     onClick={onRunTests}
                     disabled={isRunning}
-                    className="flex items-center gap-2 px-4 py-2 bg-secondary hover:bg-secondary/80 disabled:opacity-50 disabled:cursor-not-allowed rounded-md text-sm font-medium transition-colors"
+                    className="flex items-center gap-2 px-6 py-3 bg-secondary hover:bg-secondary/80 disabled:opacity-50 disabled:cursor-not-allowed rounded-xl text-sm font-medium transition-all duration-300 hover:scale-105 active:scale-95"
                   >
                     <Play className="w-4 h-4" />
                     {isRunning ? 'Running...' : 'Run Tests'}
                   </button>
                   <button
                     onClick={onSubmit}
-                    className="flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-md text-sm font-medium transition-colors"
+                    className="flex items-center gap-2 px-6 py-3 bg-red-600 hover:bg-blue-700 text-white rounded-xl text-sm font-medium transition-all duration-300 hover:scale-105 active:scale-95 shadow-lg hover:shadow-xl"
                   >
                     <CheckCircle className="w-4 h-4" />
                     Submit
