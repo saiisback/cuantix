@@ -11,130 +11,96 @@ interface Test {
   createdAt: string;
 }
 
-interface User {
-  id: string;
-  name: string;
-  email: string;
-  createdAt: string;
-}
+export default function AdminTests() {
+  const [tests, setTests] = useState<Test[]>([]);
 
-interface Stats {
-  totalTests: number;
-  totalUsers: number;
-  totalQuestions: number;
-}
+  const fetchTests = async () => {
+    const res = await fetch("/api/admin/tests");
+    if (res.ok) setTests(await res.json());
+  };
 
-export default function AdminDashboard() {
-  const [stats, setStats] = useState<Stats>({
-    totalTests: 0,
-    totalUsers: 0,
-    totalQuestions: 0,
-  });
-  const [latestTests, setLatestTests] = useState<Test[]>([]);
-  const [latestUsers, setLatestUsers] = useState<User[]>([]);
-  const [loading, setLoading] = useState(true);
+  const deleteTest = async (id: string) => {
+    if (!confirm("Are you sure you want to delete this test?")) return;
+
+    try {
+      const res = await fetch(`/api/admin/tests/${id}`, {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+
+      if (!res.ok) {
+        const data = await res.json();
+        alert(data.error || "Failed to delete test");
+        return;
+      }
+
+      fetchTests(); // Refresh the list after deletion
+    } catch (err) {
+      console.error(err);
+      alert("Error deleting test");
+    }
+  };
 
   useEffect(() => {
-    const fetchDashboard = async () => {
-      try {
-        const [testsRes, usersRes] = await Promise.all([
-          fetch("/api/admin/tests"),
-          fetch("/api/admin/users"),
-        ]);
-
-        if (!testsRes.ok || !usersRes.ok) throw new Error("Failed to fetch dashboard data");
-
-        const testsData = await testsRes.json();
-        const usersData = await usersRes.json();
-
-        setStats({
-          totalTests: testsData.length,
-          totalUsers: usersData.length,
-          totalQuestions: testsData.reduce((acc: number, t: any) => acc + (t.questions?.length || 0), 0),
-        });
-
-        setLatestTests(
-          testsData
-            .sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-            .slice(0, 4)
-        );
-
-        setLatestUsers(
-          usersData
-            .sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-            .slice(0, 4)
-        );
-      } catch (err) {
-        console.error("Error fetching dashboard:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchDashboard();
+    fetchTests();
   }, []);
 
-  if (loading) return <div className="text-gray-300 p-10 text-center">Loading dashboard...</div>;
-
   return (
-    <div className="p-6 bg-black min-h-screen text-gray-200">
-      <h1 className="text-3xl font-bold mb-8">Admin Dashboard</h1>
-
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
-        <div className="bg-gray-900 p-6 rounded-xl shadow hover:shadow-lg transition flex flex-col items-center">
-          <p className="text-gray-400">Total Tests</p>
-          <p className="text-4xl font-bold">{stats.totalTests}</p>
-        </div>
-        <div className="bg-gray-900 p-6 rounded-xl shadow hover:shadow-lg transition flex flex-col items-center">
-          <p className="text-gray-400">Total Users</p>
-          <p className="text-4xl font-bold">{stats.totalUsers}</p>
-        </div>
-        <div className="bg-gray-900 p-6 rounded-xl shadow hover:shadow-lg transition flex flex-col items-center">
-          <p className="text-gray-400">Total Questions</p>
-          <p className="text-4xl font-bold">{stats.totalQuestions}</p>
-        </div>
+    <div className="min-h-screen bg-background text-foreground p-10 max-w-7xl mx-auto">
+      <div className="flex justify-between items-center mb-10">
+        <h1 className="text-4xl font-bold">Manage Tests</h1>
+        <Link
+          href="/admin/tests/create"
+          className="px-6 py-3 bg-white text-black border border-gray-300 rounded-lg hover:bg-gray-100 transition-transform transition-colors duration-300 transform hover:scale-105 font-medium"
+        >
+          + Create New Test
+        </Link>
       </div>
 
-      {/* Latest Tests */}
-      <h2 className="text-2xl font-bold mb-4">Latest Tests</h2>
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 mb-8">
-        {latestTests.map((test) => (
-          <Link
-            key={test.id}
-            href={`/admin/tests/${test.id}`}
-            className="bg-gray-900 p-4 rounded-xl shadow hover:shadow-lg transition flex flex-col justify-between"
-          >
-            <p className="font-semibold text-lg">{test.title}</p>
-            <p className="text-gray-400 text-sm">
-              {test.questionsCount} Questions
-            </p>
-            <p className="text-gray-400 text-sm">
-              Duration: {test.duration} min
-            </p>
-            <p className="text-gray-500 text-xs mt-2">
-              Created: {new Date(test.createdAt).toLocaleDateString()}
-            </p>
-          </Link>
-        ))}
-      </div>
+      {tests.length === 0 ? (
+        <div className="text-center py-20 text-muted-foreground text-lg">
+          No tests available
+        </div>
+      ) : (
+        <div className="grid sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
+          {tests.map((t) => (
+            <div
+              key={t.id}
+              className="border border-gray-300 rounded-2xl p-8 hover:shadow-xl hover:border-gray-400 hover:scale-[1.03] transition-all duration-300 flex flex-col justify-between min-h-[300px]"
+            >
+              <div>
+                <h2 className="text-3xl font-semibold mb-3 group relative inline-block cursor-pointer">
+                  {t.title}
+                  <span className="absolute left-0 -bottom-0.5 w-0 h-0.5 bg-black transition-all duration-300 group-hover:w-full"></span>
+                </h2>
+                <p className="text-base text-muted-foreground mb-1">
+                  {t.questionsCount} Questions
+                </p>
+                <p className="text-base text-muted-foreground">
+                  Created: {new Date(t.createdAt).toLocaleDateString()}
+                </p>
+              </div>
 
-      {/* Latest Users */}
-      <h2 className="text-2xl font-bold mb-4">Latest Users</h2>
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
-        {latestUsers.map((user) => (
-          <div
-            key={user.id}
-            className="bg-gray-900 p-4 rounded-xl shadow hover:shadow-lg transition flex flex-col justify-between"
-          >
-            <p className="font-semibold text-lg">{user.name}</p>
-            <p className="text-gray-400 text-sm">{user.email}</p>
-            <p className="text-gray-500 text-xs mt-2">
-              Joined: {new Date(user.createdAt).toLocaleDateString()}
-            </p>
-          </div>
-        ))}
-      </div>
+              <div className="flex gap-6 mt-6">
+                <Link
+                  href={`/admin/tests/${t.id}`}
+                  className="flex-1 px-6 py-3 bg-white text-black border border-gray-300 rounded-lg hover:bg-gray-100 hover:text-black transition-all duration-300 transform hover:scale-105 text-center font-medium"
+                >
+                  View
+                </Link>
+                <button
+                  onClick={() => deleteTest(t.id)}
+                  className="flex-1 px-6 py-3 bg-white text-black border border-gray-300 rounded-lg hover:bg-gray-100 hover:text-black transition-all duration-300 transform hover:scale-105 font-medium"
+                >
+                  Delete
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

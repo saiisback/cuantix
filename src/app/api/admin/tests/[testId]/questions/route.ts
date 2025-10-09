@@ -1,16 +1,24 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
-export async function POST(req: Request, { params }: { params: { testId: string } }) {
+export async function GET(req: NextRequest, { params }: { params: { testId: string } }) {
   try {
     const { testId } = params;
-    const { title, description, difficulty, timeLimit, order } = await req.json();
-    const question = await prisma.question.create({
-      data: { testId, title, description, difficulty, timeLimit, order },
+
+    const test = await prisma.test.findUnique({
+      where: { id: testId },
+      include: {
+        questions: {
+          include: { testCases: true },
+        },
+      },
     });
-    return NextResponse.json(question);
-  } catch (error) {
-    console.error(error);
-    return NextResponse.json({ error: "Failed to add question" }, { status: 500 });
+
+    if (!test) return NextResponse.json({ error: "Test not found" }, { status: 404 });
+
+    return NextResponse.json(test);
+  } catch (err) {
+    console.error("GET /api/admin/tests/[testId] error:", err);
+    return NextResponse.json({ error: "Failed to fetch test" }, { status: 500 });
   }
 }

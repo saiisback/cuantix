@@ -6,53 +6,61 @@ interface User {
   id: string;
   name: string;
   email: string;
+  role: string;
   createdAt: string;
 }
 
-export default function UsersPage() {
+export default function AdminUsers() {
   const [users, setUsers] = useState<User[]>([]);
-  const [loading, setLoading] = useState(true);
+
+  const fetchUsers = async () => {
+    const res = await fetch("/api/admin/users");
+    if (res.ok) setUsers(await res.json());
+  };
+
+  const deleteUser = async (id: string) => {
+    if (!confirm("Delete this user?")) return;
+    const res = await fetch(`/api/admin/users?id=${id}`, { method: "DELETE" });
+    if (res.ok) fetchUsers();
+  };
 
   useEffect(() => {
-    const fetchUsers = async () => {
-      try {
-        const res = await fetch("/api/admin/users");
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        setUsers(data);
-      } catch (err) {
-        console.error("Failed to fetch users:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
     fetchUsers();
   }, []);
 
-  if (loading) return <div>Loading...</div>;
-  if (users.length === 0) return <div>No users found.</div>;
-
   return (
-    <div className="p-6">
-      <h1 className="text-3xl font-bold mb-4">Users</h1>
-      <table className="min-w-full border border-gray-200">
-        <thead className="bg-gray-100">
-          <tr>
-            <th className="px-4 py-2 border">Name</th>
-            <th className="px-4 py-2 border">Email</th>
-            <th className="px-4 py-2 border">Created At</th>
-          </tr>
-        </thead>
-        <tbody>
-          {users.map(user => (
-            <tr key={user.id}>
-              <td className="px-4 py-2 border">{user.name}</td>
-              <td className="px-4 py-2 border">{user.email}</td>
-              <td className="px-4 py-2 border">{new Date(user.createdAt).toLocaleString()}</td>
+    <div className="p-6 min-h-screen max-w-4xl mx-auto text-gray-200 bg-black">
+      <h1 className="text-3xl font-bold mb-6">Manage Users</h1>
+      {users.length === 0 ? (
+        <p>No users found</p>
+      ) : (
+        <table className="w-full border-collapse">
+          <thead>
+            <tr className="bg-gray-900">
+              <th className="p-2">Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Created At</th>
+              <th>Actions</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {users.map((u) => (
+              <tr key={u.id} className="border-b border-gray-700">
+                <td className="p-2">{u.name}</td>
+                <td>{u.email}</td>
+                <td>{u.role}</td>
+                <td>{new Date(u.createdAt).toLocaleString()}</td>
+                <td>
+                  <button onClick={() => deleteUser(u.id)} className="text-red-500 hover:underline">
+                    Delete
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
     </div>
   );
 }

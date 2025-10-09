@@ -1,54 +1,110 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { FaUsers, FaClipboardList, FaChartLine } from "react-icons/fa";
+
+interface Stats {
+  totalTests: number;
+  totalUsers: number;
+  activeSessions: number;
+}
+
+interface Test {
+  id: string;
+  title: string;
+  duration: number;
+  questionsCount: number;
+  createdAt: string;
+}
 
 export default function AdminDashboard() {
-  // Example stats, you can fetch these from API later
-  const stats = [
-    { title: "Total Tests", value: 12, icon: <FaClipboardList size={28} />, color: "bg-blue-500" },
-    { title: "Total Users", value: 53, icon: <FaUsers size={28} />, color: "bg-green-500" },
-    { title: "Active Sessions", value: 7, icon: <FaChartLine size={28} />, color: "bg-purple-500" },
-  ];
+  const [stats, setStats] = useState<Stats | null>(null);
+  const [recentTests, setRecentTests] = useState<Test[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const sections = [
-    { title: "Manage Tests", href: "/admin/tests", icon: <FaClipboardList size={24} />, color: "bg-blue-500 hover:bg-blue-600" },
-    { title: "Manage Users", href: "/admin/users", icon: <FaUsers size={24} />, color: "bg-green-500 hover:bg-green-600" },
-  ];
+  useEffect(() => {
+    const fetchStats = async () => {
+      const res = await fetch("/api/admin/stats");
+      if (res.ok) setStats(await res.json());
+    };
+
+    const fetchTests = async () => {
+      const res = await fetch("/api/admin/tests");
+      if (res.ok) setRecentTests(await res.json());
+    };
+
+    Promise.all([fetchStats(), fetchTests()]).finally(() => setLoading(false));
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-8 h-8 border-2 border-primary/30 border-t-primary rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Loading dashboard...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="p-8">
-      <h1 className="text-4xl font-bold mb-8 text-gray-800">Admin Dashboard</h1>
-
-      {/* Stats cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
-        {stats.map((stat) => (
-          <div
-            key={stat.title}
-            className={`flex items-center p-6 rounded-xl shadow-lg text-white ${stat.color} transition-transform transform hover:scale-105`}
-          >
-            <div className="mr-4">{stat.icon}</div>
-            <div>
-              <h2 className="text-2xl font-semibold">{stat.value}</h2>
-              <p className="text-sm opacity-80">{stat.title}</p>
-            </div>
+    <div className="min-h-screen bg-background text-foreground">
+      <main className="max-w-[90rem] mx-auto px-10 py-12">
+        {/* Stats Cards */}
+        <div className="grid md:grid-cols-3 gap-8 mb-12">
+          <div className="bg-gradient-to-tr from-blue-600 to-blue-400 p-6 rounded-lg shadow-md flex flex-col items-center text-center">
+            <h2 className="text-lg font-semibold mb-1">Total Tests</h2>
+            <p className="text-3xl font-bold">{stats?.totalTests ?? 0}</p>
           </div>
-        ))}
-      </div>
+          <div className="bg-gradient-to-tr from-green-600 to-green-400 p-6 rounded-lg shadow-md flex flex-col items-center text-center">
+            <h2 className="text-lg font-semibold mb-1">Total Users</h2>
+            <p className="text-3xl font-bold">{stats?.totalUsers ?? 0}</p>
+          </div>
+          <div className="bg-gradient-to-tr from-purple-600 to-purple-400 p-6 rounded-lg shadow-md flex flex-col items-center text-center">
+            <h2 className="text-lg font-semibold mb-1">Active Sessions</h2>
+            <p className="text-3xl font-bold">{stats?.activeSessions ?? 0}</p>
+          </div>
+        </div>
 
-      {/* Action sections */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {sections.map((section) => (
+        {/* Manage Tests */}
+        <div className="flex justify-between items-center mb-8">
+          <h2 className="text-2xl font-semibold">Manage Tests</h2>
           <Link
-            key={section.title}
-            href={section.href}
-            className={`flex items-center p-6 rounded-xl shadow-md text-white ${section.color} transition-transform transform hover:scale-105`}
+            href="/admin/tests/create"
+            className="px-5 py-3 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-colors text-lg"
           >
-            <div className="mr-4">{section.icon}</div>
-            <h2 className="text-xl font-semibold">{section.title}</h2>
+            + Create New Test
           </Link>
-        ))}
-      </div>
+        </div>
+
+        {/* Recent Tests */}
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {recentTests.length === 0 ? (
+            <p className="text-muted-foreground">No tests available</p>
+          ) : (
+            recentTests.map((test) => (
+              <div
+                key={test.id}
+                className="border border-border rounded-xl p-8 hover:bg-accent transition-colors"
+              >
+                <div className="flex items-start justify-between mb-4">
+                  <h3 className="text-xl font-semibold">{test.title}</h3>
+                  <span className="text-sm text-muted-foreground">{test.duration} min</span>
+                </div>
+                <p className="text-sm text-muted-foreground mb-4">
+                  Created: {new Date(test.createdAt).toLocaleDateString()}
+                </p>
+                <Link
+                  href={`/admin/tests/${test.id}`}
+                  className="px-4 py-2 bg-primary text-primary-foreground rounded hover:bg-primary/90 transition-colors flex items-center justify-center"
+                >
+                  View
+                </Link>
+              </div>
+            ))
+          )}
+        </div>
+      </main>
     </div>
   );
 }
